@@ -7,7 +7,7 @@
 ## Установка:
 1. Клонируйте репозиторий:
 ```
-https://github.com/AndTiho/KoreDjango.git
+git@github.com:AndTiho/EmailDjango.git
 ```
 2. Установите зависимости:
 ```
