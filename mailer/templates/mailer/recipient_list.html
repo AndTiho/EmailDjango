@@ -1,0 +1,62 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Список Клиентов{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <!-- Заголовок -->
+            <h1 class="text-center mb-4 text-primary">
+                <i class="bi bi-box-seam"></i> Список Клиентов
+            </h1>
+
+            <!-- Кнопка "Создать" -->
+            <div class="d-flex justify-content-end mb-3">
+                <a href="#" class="btn btn-success btn-lg">
+                    <i class="bi bi-plus-circle"></i> Добавить нового Клиента
+                </a>
+            </div>
+
+            <!-- Список Клиентов -->
+            {% if recipient %}
+                <ul class="list-group list-group-flush rounded-3 shadow-sm">
+                    {% for recipient in recipients %}
+                        <li class="list-group-item px-0 py-3 border-bottom">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <!-- Имя Клиента (ссылка на детальный просмотр) -->
+                                <div class="flex-grow-1">
+                                    <a href="#"
+                               class="text-decoration-none text-dark fs-5">
+                                        {{ recipient.full_name }}
+                                    </a>
+                                </div>
+
+                                <!-- Кнопки действий -->
+                                <div class="d-flex gap-2">
+                                    {% if product.owner == user %}
+                                    <a href="#"
+                               class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </a>
+                                    {% endif %}
+                                    <a href="#"
+                                        class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </a>
+                                </div>
+
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <!-- Сообщение при отсутствии клиентов -->
+                <div class="alert alert-info text-center rounded-3">
+                    <i class="bi bi-inbox"></i> Клиентов пока нет. Найдите первого!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

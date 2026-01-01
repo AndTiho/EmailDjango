@@ -1,6 +1,7 @@
 from django.db import models
 
 class Recipient(models.Model):
+    """ Модель для создания получателя рассылки """
 
     email = models.EmailField(unique=True, verbose_name='Почта')
     full_name = models.CharField(max_length=150, verbose_name='ФИО')
@@ -16,6 +17,7 @@ class Recipient(models.Model):
 
 
 class Massage(models.Model):
+    """ Модель для сообщения, которое будет рассылаться """
     theme =  models.CharField(max_length=50, verbose_name='Тема')
     text = models.CharField(max_length=1000, verbose_name='Текст сообщения')
 

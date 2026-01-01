@@ -135,10 +135,10 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")  # 16‑значный п
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 SERVER_EMAIL = EMAIL_HOST_USER  # для ошибок сервера
 
-CACHES = {
-    'default':{
-        'BACKEND':'django_redis.cache.RedisCache',
-        'LOCATION':'redis://127.0.0.1:6379/1',
-    }
-}
+# CACHES = {
+#     'default':{
+#         'BACKEND':'django_redis.cache.RedisCache',
+#         'LOCATION':'redis://127.0.0.1:6379/1',
+#     }
+# }
 
