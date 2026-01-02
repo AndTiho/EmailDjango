@@ -1,0 +1,17 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-center">Информация о Клиенте</h1>
+</div>
+<div class="row">
+    <div class="col-5">
+        <p>ФИО:{{recipient.full_name}}.</p>
+        <p>Почта: {{recipient.email}}.</p>
+        <p>Комментарий: {{recipient.comment}} рублей.</p>
+    </div>
+</div>
+
+{% endblock %}

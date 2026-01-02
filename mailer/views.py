@@ -35,6 +35,7 @@ class RecipientListView(ListView):
 class RecipientUpdateView(UpdateView):
     """ Класс для изменения информации о Клиенте"""
     model = Recipient
+    form_class = RecipientForm
     template_name = 'mailer/recipient_add.html'
     success_url = reverse_lazy('mailer:recipient_list')
 
@@ -42,7 +43,7 @@ class RecipientUpdateView(UpdateView):
 class RecipientDeleteView(DeleteView):
     """Класс для удаления Клиента"""
     model = Recipient
-    template_name = 'mailer/recipient_confirm_delete.html'
+    template_name = 'mailer/recipient_delete.html'
     success_url = reverse_lazy('mailer:recipient_list')
 
 
