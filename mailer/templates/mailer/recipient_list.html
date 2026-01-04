@@ -8,7 +8,7 @@
         <div class="col-12 col-lg-10 col-xl-8">
             <!-- Заголовок -->
             <h1 class="text-center mb-4 text-primary">
-                <i class="bi bi-box-seam"></i> Список Клиентов
+                <i class="bi bi-person-plus-fill me-2 fs-4"></i> Список Клиентов
             </h1>
 
             <!-- Кнопка "Создать" -->
@@ -37,7 +37,7 @@
                                class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i> Редактировать
                                     </a>
-                                    <a href="{% url 'mailer:recipient_delete' recipient.pk %}"
+                                    <a href="{% url 'mailer:recipient_confirm_delete' recipient.pk %}"
                                         class="btn btn-sm btn-outline-danger">
                                         <i class="bi bi-trash"></i> Удалить
                                     </a>

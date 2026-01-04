@@ -1,0 +1,59 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Список Сообщений{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <!-- Заголовок -->
+            <h1 class="text-center mb-4 text-primary">
+                <i class="bi bi-envelope-fill me-2 fs-4"></i> Список Сообщений
+            </h1>
+
+            <!-- Кнопка "Создать" -->
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{% url 'mailer:message_add' %}" class="btn btn-success btn-lg">
+                    <i class="bi bi-plus-circle"></i> Добавить новое Сообщение
+                </a>
+            </div>
+
+            <!-- Список Клиентов -->
+            {% if messages %}
+                <ul class="list-group list-group-flush rounded-3 shadow-sm">
+                    {% for message in messages  %}
+                        <li class="list-group-item px-0 py-3 border-bottom">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <!-- Имя Клиента (ссылка на детальный просмотр) -->
+                                <div class="flex-grow-1">
+                                    <a href="{% url 'mailer:message_detail' message.pk%}"
+                               class="text-decoration-none text-dark fs-5">
+                                        {{ message.theme }}
+                                    </a>
+                                </div>
+                                <!-- Кнопки действий -->
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'mailer:message_update' message.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </a>
+                                    <a href="{% url 'mailer:message_confirm_delete' message.pk %}"
+                                        class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </a>
+                                </div>
+
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <!-- Сообщение при отсутствии клиентов -->
+                <div class="alert alert-info text-center rounded-3">
+                    <i class="bi bi-inbox"></i> Сообщений пока нет. Создайте первое!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

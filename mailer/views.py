@@ -1,14 +1,20 @@
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import ListView, DetailView, TemplateView
+from django.shortcuts import get_object_or_404
 
-from .models import Recipient
-from mailer.forms import RecipientForm
+from .models import Recipient, Message, Mailing
+from mailer.forms import RecipientForm, MessageForm, MailingForm
+from .services import send_mailing
+
 
 class HomeView(TemplateView):
     """Контролер для отображения Главной страницы"""
     template_name = 'mailer/home.html'
+
+# Представления для Recipient
 
 class RecipientCreateView(CreateView):
     """Класс для добавления Клиента"""
@@ -43,7 +49,99 @@ class RecipientUpdateView(UpdateView):
 class RecipientDeleteView(DeleteView):
     """Класс для удаления Клиента"""
     model = Recipient
-    template_name = 'mailer/recipient_delete.html'
+    template_name = 'mailer/recipient_confirm_delete.html'
     success_url = reverse_lazy('mailer:recipient_list')
+
+# Представления для Message
+
+class MessageCreateView(CreateView):
+    """Класс для добавления Сообщения"""
+    model = Message
+    form_class = MessageForm
+    template_name = 'mailer/message_add.html'
+    success_url = reverse_lazy('mailer:message_list')
+
+
+class MessageDetailView(DetailView):
+    """Класс для детальной информации по Сообщению"""
+    model = Message
+    template_name = 'mailer/message_detail.html'
+    context_object_name = 'message'
+
+
+class MessageListView(ListView):
+    """Класс для просмотра списка всех Сообщений"""
+    model = Message
+    template_name = 'mailer/message_list.html'
+    context_object_name = 'messages'
+
+
+class MessageUpdateView(UpdateView):
+    """ Класс для изменения Сообщения"""
+    model = Message
+    form_class = MessageForm
+    template_name = 'mailer/message_add.html'
+    success_url = reverse_lazy('mailer:message_list')
+
+
+class MessageDeleteView(DeleteView):
+    """Класс для удаления Сообщения"""
+    model = Message
+    template_name = 'mailer/message_confirm_delete.html'
+    success_url = reverse_lazy('mailer:message_list')
+
+# Представления для Рассылок
+
+class MailingCreateView(CreateView):
+    """Класс для добавления Рассылки"""
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailer/mailing_add.html'
+    success_url = reverse_lazy('mailer:mailing_list')
+
+class MailingDetailView(DetailView):
+    """Класс для детальной информации по Рассылке"""
+    model = Mailing
+    template_name = 'mailer/mailing_detail.html'
+    context_object_name = 'mailing'
+
+class MailingListView(ListView):
+    """Класс для просмотра списка всех Рассылок"""
+    model = Mailing
+    template_name = 'mailer/mailing_list.html'
+    context_object_name = 'mailings'
+
+class MailingUpdateView(UpdateView):
+    """ Класс для изменения Рассылки"""
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailer/mailing_add.html'
+    success_url = reverse_lazy('mailer:mailing_list')
+
+class MailingDeleteView(DeleteView):
+    """Класс для удаления Рассылки"""
+    model = Mailing
+    template_name = 'mailer/mailing_confirm_delete.html'
+    success_url = reverse_lazy('mailer:mailing_list')
+
+
+class SendMailingView(View):
+    def post(self, request, mailing_id):
+        try:
+            mailing = Mailing.objects.get(id=mailing_id)
+        except Mailing.DoesNotExist:
+            return JsonResponse({
+                'success': False,
+                'message': 'Рассылка не найдена'
+            }, status=404)
+
+        # Запуск отправки
+        success_count, failed_count, results = send_mailing(mailing)
+
+        return JsonResponse({
+            'success': True,
+            'message': f'Отправка завершена: {success_count} успехов, {failed_count} ошибок',
+            'results': results
+        })
 
 
