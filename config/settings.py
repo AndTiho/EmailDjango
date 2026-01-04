@@ -28,7 +28,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    'mailer'
+    'mailer',
+    'users'
 ]
 
 MIDDLEWARE = [
@@ -111,7 +112,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = '/media/'
@@ -134,6 +135,11 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")  # 16‑значный п
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 SERVER_EMAIL = EMAIL_HOST_USER  # для ошибок сервера
+
+AUTH_USER_MODEL = 'users.CustomUser'
+
+# LOGIN_REDIRECT_URL = 'catalog:product_list'
+LOGIN_URL = 'users:login'
 
 # CACHES = {
 #     'default':{

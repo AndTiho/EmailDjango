@@ -5,7 +5,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         User = get_user_model()
         user = User.objects.create(
-            email = 'testadmin@mail.ru',
+            email = 'admin@admin.ru',
             first_name = 'Admin',
             last_name = 'Admin'
         )
