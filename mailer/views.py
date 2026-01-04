@@ -1,8 +1,10 @@
 from django.http import JsonResponse
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import ListView, DetailView, TemplateView
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 
 from .models import Recipient, Message, Mailing
@@ -11,8 +13,25 @@ from .services import send_mailing
 
 
 class HomeView(TemplateView):
-    """Контролер для отображения Главной страницы"""
     template_name = 'mailer/home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        now = timezone.now()
+
+        # 1. Общее количество рассылок
+        context['total_mailings'] = Mailing.objects.count()
+
+        # 2. Активные рассылки: время в диапазоне И статус «Запущена»
+        context['active_mailings'] = Mailing.objects.filter(
+            Q(start_time__lte=now) & Q(end_time__gte=now)
+        ).count()
+
+        # 3. Уникальные получатели
+        context['total_recipients'] = Recipient.objects.count()
+
+        return context
 
 # Представления для Recipient
 
