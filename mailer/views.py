@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -35,12 +36,19 @@ class HomeView(TemplateView):
 
 # Представления для Recipient
 
-class RecipientCreateView(CreateView):
+class RecipientCreateView(CreateView, LoginRequiredMixin):
     """Класс для добавления Клиента"""
     model = Recipient
     form_class = RecipientForm
     template_name = 'mailer/recipient_add.html'
     success_url = reverse_lazy('mailer:recipient_list')
+
+    def form_valid(self, form):
+        recipient = form.save()
+        user = self.request.user
+        recipient.owner = user
+        recipient.save()
+        return super().form_valid(form)
 
 
 class RecipientDetailView(DetailView):

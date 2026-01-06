@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils import timezone
 
+from users.models import CustomUser
+
 
 class Recipient(models.Model):
     """ Модель для создания получателя рассылки """
@@ -8,6 +10,7 @@ class Recipient(models.Model):
     email = models.EmailField(unique=True, verbose_name='Почта')
     full_name = models.CharField(max_length=150, verbose_name='ФИО')
     comment = models.CharField(max_length=400, blank=True, null=True, verbose_name='Комментарий')
+    owner = models.ForeignKey(CustomUser, verbose_name='Владелец', help_text='Укажите владельца', blank=True, null=True, on_delete=models.SET_NULL)
 
     class Meta:
         verbose_name= 'Получатель рассылки'

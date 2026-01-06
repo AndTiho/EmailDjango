@@ -10,14 +10,14 @@
             <h1 class="text-center mb-4 text-primary">
                 <i class="bi bi-person-plus-fill me-2 fs-4"></i> Список Клиентов
             </h1>
-
+            {% if user.is_authenticated %}
             <!-- Кнопка "Создать" -->
             <div class="d-flex justify-content-end mb-3">
                 <a href="{% url 'mailer:recipient_add' %}" class="btn btn-success btn-lg">
                     <i class="bi bi-plus-circle"></i> Добавить нового Клиента
                 </a>
             </div>
-
+            {% endif %}
             <!-- Список Клиентов -->
             {% if recipients %}
                 <ul class="list-group list-group-flush rounded-3 shadow-sm">
