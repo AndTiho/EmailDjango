@@ -6,12 +6,17 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mailer', '0005_alter_mailing_options_alter_message_options_and_more'),
+        ("mailer", "0005_alter_mailing_options_alter_message_options_and_more"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='mailingattempt',
-            options={'ordering': ['-attempt_time'], 'permissions': [('can_disable_mailing', 'Может отключать рассылки')], 'verbose_name': 'Попытка отправки', 'verbose_name_plural': 'Попытки отправки'},
+            name="mailingattempt",
+            options={
+                "ordering": ["-attempt_time"],
+                "permissions": [("can_disable_mailing", "Может отключать рассылки")],
+                "verbose_name": "Попытка отправки",
+                "verbose_name_plural": "Попытки отправки",
+            },
         ),
     ]

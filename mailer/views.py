@@ -1,26 +1,26 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import JsonResponse
-from django.template.context_processors import request
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.cache import cache_page
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic.edit import CreateView, UpdateView, DeleteView
-from django.views.generic import ListView, DetailView, TemplateView
-from django.db.models import Q
-from django.shortcuts import get_object_or_404
+from django.views.generic import DetailView, ListView, TemplateView
+from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
-from .models import Recipient, Message, Mailing
-from mailer.forms import RecipientForm, MessageForm, MailingForm
+from mailer.forms import MailingForm, MessageForm, RecipientForm
+
+from .models import Mailing, Message, Recipient
 from .services import send_mailing
 
 
 class HomeView(TemplateView):
-    template_name = 'mailer/home.html'
+    template_name = "mailer/home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -28,26 +28,27 @@ class HomeView(TemplateView):
         now = timezone.now()
 
         # 1. Общее количество рассылок
-        context['total_mailings'] = Mailing.objects.count()
+        context["total_mailings"] = Mailing.objects.count()
 
         # 2. Активные рассылки: время в диапазоне И статус «Запущена»
-        context['active_mailings'] = Mailing.objects.filter(
-            Q(start_time__lte=now) & Q(end_time__gte=now)
-        ).count()
+        context["active_mailings"] = Mailing.objects.filter(Q(start_time__lte=now) & Q(end_time__gte=now)).count()
 
         # 3. Уникальные получатели
-        context['total_recipients'] = Recipient.objects.count()
+        context["total_recipients"] = Recipient.objects.count()
 
         return context
 
+
 # Представления для Recipient
+
 
 class RecipientCreateView(LoginRequiredMixin, CreateView):
     """Класс для добавления Клиента"""
+
     model = Recipient
     form_class = RecipientForm
-    template_name = 'mailer/recipient_add.html'
-    success_url = reverse_lazy('mailer:recipient_list')
+    template_name = "mailer/recipient_add.html"
+    success_url = reverse_lazy("mailer:recipient_list")
 
     def form_valid(self, form):
         recipient = form.save()
@@ -56,48 +57,54 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
         recipient.save()
         return super().form_valid(form)
 
-@method_decorator(cache_page(60 * 15), name='dispatch')
+
+@method_decorator(cache_page(60 * 15), name="dispatch")
 class RecipientDetailView(LoginRequiredMixin, DetailView):
     """Класс для детальной информации по Клиенту"""
+
     model = Recipient
-    template_name = 'mailer/recipient_detail.html'
-    context_object_name = 'recipient'
+    template_name = "mailer/recipient_detail.html"
+    context_object_name = "recipient"
 
 
 class RecipientListView(LoginRequiredMixin, ListView):
     """Класс для просмотра списка всех Клиентов"""
+
     model = Recipient
-    template_name = 'mailer/recipient_list.html'
-    context_object_name = 'recipients'
+    template_name = "mailer/recipient_list.html"
+    context_object_name = "recipients"
 
     def get_queryset(self):
         user = self.request.user
 
-        # 1. Определяем базовый queryset в зависимости от прав пользователя
-        if user.has_perm('mailer.can_view_recipient_list'):
+        # Определяем базовый queryset
+        if user.has_perm("mailer.can_view_recipient_list"):
             base_queryset = Recipient.objects.all()
         else:
             base_queryset = Recipient.objects.filter(owner=user)
 
-
-        # 2. Применяем кэширование
+        # Формируем ключ кэша
         cache_key = f'recipient_list_{user.id}_{user.has_perm("mailer.can_view_recipient_list")}'
-        cached_queryset = cache.get(cache_key)
 
-        if cached_queryset is not None:
-            return cached_queryset
+        # Получаем данные из кэша (список объектов, а не queryset)
+        cached_data = cache.get(cache_key)
 
-        # Если в кэше нет — сохраняем результат
-        cache.set(cache_key, base_queryset, 60 * 15)  # 15 минут
-        return base_queryset
+        if cached_data is not None:
+            return cached_data
+
+        # Выполняем запрос и сохраняем результат в кэш
+        result = list(base_queryset)  # Преобразуем в список объектов
+        cache.set(cache_key, result, 60 * 15)  # 15 минут
+        return result
 
 
 class RecipientUpdateView(LoginRequiredMixin, UpdateView):
-    """ Класс для изменения информации о Клиенте"""
+    """Класс для изменения информации о Клиенте"""
+
     model = Recipient
     form_class = RecipientForm
-    template_name = 'mailer/recipient_add.html'
-    success_url = reverse_lazy('mailer:recipient_list')
+    template_name = "mailer/recipient_add.html"
+    success_url = reverse_lazy("mailer:recipient_list")
 
     def get_form_class(self):
         user = self.request.user
@@ -108,25 +115,29 @@ class RecipientUpdateView(LoginRequiredMixin, UpdateView):
 
 class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     """Класс для удаления Клиента"""
+
     model = Recipient
-    template_name = 'mailer/recipient_confirm_delete.html'
-    success_url = reverse_lazy('mailer:recipient_list')
+    template_name = "mailer/recipient_confirm_delete.html"
+    success_url = reverse_lazy("mailer:recipient_list")
 
     def dispatch(self, request, *args, **kwargs):
-        self.object = self. get_object()
+        self.object = self.get_object()
 
         if request.user == self.object.owner:
             return super().dispatch(request, *args, **kwargs)
         raise PermissionDenied
 
+
 # Представления для Message
+
 
 class MessageCreateView(LoginRequiredMixin, CreateView):
     """Класс для добавления Сообщения"""
+
     model = Message
     form_class = MessageForm
-    template_name = 'mailer/message_add.html'
-    success_url = reverse_lazy('mailer:message_list')
+    template_name = "mailer/message_add.html"
+    success_url = reverse_lazy("mailer:message_list")
 
     def form_valid(self, form):
         message = form.save()
@@ -135,48 +146,54 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
         message.save()
         return super().form_valid(form)
 
-@method_decorator(cache_page(60 * 15), name='dispatch')
+
+@method_decorator(cache_page(60 * 15), name="dispatch")
 class MessageDetailView(LoginRequiredMixin, DetailView):
     """Класс для детальной информации по Сообщению"""
+
     model = Message
-    template_name = 'mailer/message_detail.html'
-    context_object_name = 'message'
+    template_name = "mailer/message_detail.html"
+    context_object_name = "message"
 
 
 class MessageListView(LoginRequiredMixin, ListView):
     """Класс для просмотра списка всех Сообщений"""
+
     model = Message
-    template_name = 'mailer/message_list.html'
-    context_object_name = 'messages'
+    template_name = "mailer/message_list.html"
+    context_object_name = "messages"
 
     def get_queryset(self):
         user = self.request.user
 
-        # 1. Определяем базовый queryset в зависимости от прав пользователя
-        if user.has_perm('mailer.can_view_message_list'):
+        # Определяем базовый queryset
+        if user.has_perm("mailer.can_view_message_list"):
             base_queryset = Message.objects.all()
         else:
             base_queryset = Message.objects.filter(owner=user)
 
-
-        # 2. Применяем кэширование
+        # Формируем ключ кэша
         cache_key = f'message_list_{user.id}_{user.has_perm("mailer.can_view_message_list")}'
-        cached_queryset = cache.get(cache_key)
 
-        if cached_queryset is not None:
-            return cached_queryset
+        # Получаем данные из кэша (список объектов, а не queryset)
+        cached_data = cache.get(cache_key)
 
-        # Если в кэше нет — сохраняем результат
-        cache.set(cache_key, base_queryset, 60 * 15)  # 15 минут
-        return base_queryset
+        if cached_data is not None:
+            return cached_data
+
+        # Выполняем запрос и сохраняем результат в кэш
+        result = list(base_queryset)  # Преобразуем в список объектов
+        cache.set(cache_key, result, 60 * 15)  # 15 минут
+        return result
 
 
 class MessageUpdateView(LoginRequiredMixin, UpdateView):
-    """ Класс для изменения Сообщения"""
+    """Класс для изменения Сообщения"""
+
     model = Message
     form_class = MessageForm
-    template_name = 'mailer/message_add.html'
-    success_url = reverse_lazy('mailer:message_list')
+    template_name = "mailer/message_add.html"
+    success_url = reverse_lazy("mailer:message_list")
 
     def get_form_class(self):
         user = self.request.user
@@ -187,9 +204,10 @@ class MessageUpdateView(LoginRequiredMixin, UpdateView):
 
 class MessageDeleteView(LoginRequiredMixin, DeleteView):
     """Класс для удаления Сообщения"""
+
     model = Message
-    template_name = 'mailer/message_confirm_delete.html'
-    success_url = reverse_lazy('mailer:message_list')
+    template_name = "mailer/message_confirm_delete.html"
+    success_url = reverse_lazy("mailer:message_list")
 
     def dispatch(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -202,12 +220,19 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 
 # Представления для Рассылок
 
+
 class MailingCreateView(LoginRequiredMixin, CreateView):
     """Класс для добавления Рассылки"""
+
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailer/mailing_add.html'
-    success_url = reverse_lazy('mailer:mailing_list')
+    template_name = "mailer/mailing_add.html"
+    success_url = reverse_lazy("mailer:mailing_list")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user  # Передаём пользователя в форму
+        return kwargs
 
     def form_valid(self, form):
         mailing = form.save()
@@ -216,46 +241,54 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
         mailing.save()
         return super().form_valid(form)
 
-@method_decorator(cache_page(60 * 15), name='dispatch')
+
+@method_decorator(cache_page(60 * 15), name="dispatch")
 class MailingDetailView(LoginRequiredMixin, DetailView):
     """Класс для детальной информации по Рассылке"""
+
     model = Mailing
-    template_name = 'mailer/mailing_detail.html'
-    context_object_name = 'mailing'
+    template_name = "mailer/mailing_detail.html"
+    context_object_name = "mailing"
+
 
 class MailingListView(LoginRequiredMixin, ListView):
     """Класс для просмотра списка всех Рассылок"""
+
     model = Mailing
-    template_name = 'mailer/mailing_list.html'
-    context_object_name = 'mailings'
+    template_name = "mailer/mailing_list.html"
+    context_object_name = "mailings"
 
     def get_queryset(self):
         user = self.request.user
 
-        # 1. Определяем базовый queryset в зависимости от прав пользователя
-        if user.has_perm('mailer.can_view_mailing_list'):
+        # Определяем базовый queryset
+        if user.has_perm("mailer.can_view_mailing_list"):
             base_queryset = Mailing.objects.all()
         else:
             base_queryset = Mailing.objects.filter(owner=user)
 
-
-        # 2. Применяем кэширование
+        # Формируем ключ кэша
         cache_key = f'mailing_list_{user.id}_{user.has_perm("mailer.can_view_mailing_list")}'
-        cached_queryset = cache.get(cache_key)
 
-        if cached_queryset is not None:
-            return cached_queryset
+        # Получаем данные из кэша (список объектов, а не queryset)
+        cached_data = cache.get(cache_key)
 
-        # Если в кэше нет — сохраняем результат
-        cache.set(cache_key, base_queryset, 60 * 15)  # 15 минут
-        return base_queryset
+        if cached_data is not None:
+            return cached_data
+
+        # Выполняем запрос и сохраняем результат в кэш
+        result = list(base_queryset)  # Преобразуем в список объектов
+        cache.set(cache_key, result, 60 * 15)  # 15 минут
+        return result
+
 
 class MailingUpdateView(LoginRequiredMixin, UpdateView):
-    """ Класс для изменения Рассылки"""
+    """Класс для изменения Рассылки"""
+
     model = Mailing
     form_class = MailingForm
-    template_name = 'mailer/mailing_add.html'
-    success_url = reverse_lazy('mailer:mailing_list')
+    template_name = "mailer/mailing_add.html"
+    success_url = reverse_lazy("mailer:mailing_list")
 
     def get_form_class(self):
         user = self.request.user
@@ -266,9 +299,10 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
     """Класс для удаления Рассылки"""
+
     model = Mailing
-    template_name = 'mailer/mailing_confirm_delete.html'
-    success_url = reverse_lazy('mailer:mailing_list')
+    template_name = "mailer/mailing_confirm_delete.html"
+    success_url = reverse_lazy("mailer:mailing_list")
 
     def dispatch(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -279,43 +313,38 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
         raise PermissionDenied
 
 
-class SendMailingView(View):
+class SendMailingView(LoginRequiredMixin, View):
     def post(self, request, mailing_id):
         try:
-            mailing = Mailing.objects.get(id=mailing_id)
+            mailing = Mailing.objects.get(id=mailing_id, owner=request.user)
         except Mailing.DoesNotExist:
-            return JsonResponse({
-                'success': False,
-                'message': 'Рассылка не найдена'
-            }, status=404)
+            return JsonResponse({"success": False, "message": "Рассылка не найдена или недоступна"}, status=404)
 
-        # Запуск отправки
+        # Запускаем отправку
         success_count, failed_count, results = send_mailing(mailing)
 
-        return JsonResponse({
-            'success': True,
-            'message': f'Отправка завершена: {success_count} успехов, {failed_count} ошибок',
-            'results': results
-        })
+        return JsonResponse(
+            {"success": True, "message": f"Готово: {success_count} успехов, {failed_count} ошибок", "results": results}
+        )
 
-@method_decorator(csrf_exempt, name='dispatch')
+
+@method_decorator(csrf_exempt, name="dispatch")
 class DisableMailingView(PermissionRequiredMixin, View):
-    permission_required = 'mailer.can_disable_mailing'
-
+    permission_required = "mailer.can_disable_mailing"
 
     def post(self, request, mailing_id):
         mailing = get_object_or_404(Mailing, id=mailing_id)
         mailing.is_active = False
         mailing.save()
-        return JsonResponse({'status': 'disabled'})
+        return JsonResponse({"status": "disabled"})
 
 
-@method_decorator(csrf_exempt, name='dispatch')
+@method_decorator(csrf_exempt, name="dispatch")
 class EnableMailingView(PermissionRequiredMixin, View):
-    permission_required = 'mailer.can_disable_mailing'
+    permission_required = "mailer.can_disable_mailing"
 
     def post(self, request, mailing_id):
         mailing = get_object_or_404(Mailing, id=mailing_id)
         mailing.is_active = True
         mailing.save()
-        return JsonResponse({'status': 'enabled'})
+        return JsonResponse({"status": "enabled"})

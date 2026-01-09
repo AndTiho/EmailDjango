@@ -12,8 +12,25 @@ dotenv = "^0.9.9"
 psycopg2 = "^2.9.11"
 pillow = "^12.1.0"
 django-extensions = "^4.1"
+flake8 = "^7.3.0"
+black = "^25.12.0"
+isort = "^7.0.0"
 
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+
+[tool.black]
+line-length = 119
+exclude = '''
+    (
+    /(
+        \.git
+    )/
+)
+'''
+
+[tool.isort]
+line_length = 119

@@ -6,12 +6,20 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('users', '0005_alter_customuser_options'),
+        ("users", "0005_alter_customuser_options"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='customuser',
-            options={'ordering': ['email'], 'permissions': [('can_view_user_list', 'может просматривать список пользователей'), ('can_block_user', 'Может блокировать пользователей')], 'verbose_name': 'Пользователь', 'verbose_name_plural': 'Пользователи'},
+            name="customuser",
+            options={
+                "ordering": ["email"],
+                "permissions": [
+                    ("can_view_user_list", "может просматривать список пользователей"),
+                    ("can_block_user", "Может блокировать пользователей"),
+                ],
+                "verbose_name": "Пользователь",
+                "verbose_name_plural": "Пользователи",
+            },
         ),
     ]

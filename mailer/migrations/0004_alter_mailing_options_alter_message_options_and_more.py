@@ -6,20 +6,35 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mailer', '0003_mailing_owner_message_owner'),
+        ("mailer", "0003_mailing_owner_message_owner"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='mailing',
-            options={'ordering': ['start_time'], 'permissions': [('can_view_mailing_detail', 'can_view_mailing_list')], 'verbose_name': 'Рассылка', 'verbose_name_plural': 'Рассылки'},
+            name="mailing",
+            options={
+                "ordering": ["start_time"],
+                "permissions": [("can_view_mailing_detail", "can_view_mailing_list")],
+                "verbose_name": "Рассылка",
+                "verbose_name_plural": "Рассылки",
+            },
         ),
         migrations.AlterModelOptions(
-            name='message',
-            options={'ordering': ['theme'], 'permissions': [('can_view_message_detail', 'can_view_message_list')], 'verbose_name': 'Сообщения', 'verbose_name_plural': 'Сообщения'},
+            name="message",
+            options={
+                "ordering": ["theme"],
+                "permissions": [("can_view_message_detail", "can_view_message_list")],
+                "verbose_name": "Сообщения",
+                "verbose_name_plural": "Сообщения",
+            },
         ),
         migrations.AlterModelOptions(
-            name='recipient',
-            options={'ordering': ['full_name'], 'permissions': [('can_view_recipient_detail', 'can_view_recipient_list')], 'verbose_name': 'Получатель рассылки', 'verbose_name_plural': 'Получатели рассылок'},
+            name="recipient",
+            options={
+                "ordering": ["full_name"],
+                "permissions": [("can_view_recipient_detail", "can_view_recipient_list")],
+                "verbose_name": "Получатель рассылки",
+                "verbose_name_plural": "Получатели рассылок",
+            },
         ),
     ]

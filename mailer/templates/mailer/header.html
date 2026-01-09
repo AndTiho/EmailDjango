@@ -12,16 +12,17 @@
             <!-- Основное меню навигации -->
             <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
                 <li><a href="{% url 'mailer:home' %}" class="nav-link px-2 link-secondary">Главная</a></li>
+                {% if user.is_authenticated %}
                 <li><a href="{% url 'mailer:recipient_list' %}" class="nav-link px-2 link-body-emphasis">Клиенты</a>
                 </li>
                 <li><a href="{% url 'mailer:message_list' %}" class="nav-link px-2 link-body-emphasis">Сообщения</a>
                 </li>
                 <li><a href="{% url 'mailer:mailing_list' %}" class="nav-link px-2 link-body-emphasis">Рассылки</a></li>
-                {% if user.is_authenticated %}
                 {% if perms.users.can_view_user_list %}
                 <li><a href="{% url 'users:user_list' %}" class="nav-link px-2 link-body-emphasis">Список
                     пользователей</a></li>
                 {% endif %}
+                <li><a href="{% url 'users:user_stats' user.id %}" class="nav-link px-2 link-body-emphasis">Статистика рассылок</a></li>
                 {% endif %}
 
             </ul>
@@ -72,12 +73,12 @@
                     <!-- Для неавторизованного пользователя -->
                     <li>
                         <a class="dropdown-item" href="{% url 'users:login' %}">
-                            Sign in
+                            Вход
                         </a>
                     </li>
                     <li>
                         <a class="dropdown-item" href="{% url 'users:register' %}">
-                            Register
+                            Регистрация
                         </a>
                     </li>
                     {% endif %}

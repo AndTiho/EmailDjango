@@ -6,22 +6,26 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('users', '0002_customuser_email_confirmation_token_and_more'),
+        ("users", "0002_customuser_email_confirmation_token_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='customuser',
-            name='email_confirmation_token',
+            model_name="customuser",
+            name="email_confirmation_token",
         ),
         migrations.AddField(
-            model_name='customuser',
-            name='token',
-            field=models.CharField(blank=True, max_length=100, null=True, verbose_name='Token'),
+            model_name="customuser",
+            name="token",
+            field=models.CharField(blank=True, max_length=100, null=True, verbose_name="Token"),
         ),
         migrations.AlterField(
-            model_name='customuser',
-            name='is_active',
-            field=models.BooleanField(default=True, help_text='Designates whether this user should be treated as active. Unselect this instead of deleting accounts.', verbose_name='active'),
+            model_name="customuser",
+            name="is_active",
+            field=models.BooleanField(
+                default=True,
+                help_text="Designates whether this user should be treated as active. Unselect this instead of deleting accounts.",
+                verbose_name="active",
+            ),
         ),
     ]

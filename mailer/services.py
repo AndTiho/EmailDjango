@@ -1,65 +1,56 @@
 from django.core.mail import send_mail
 from django.utils import timezone
+
 from .models import MailingAttempt
+
 
 def send_mailing(mailing):
     """
-    Отправляет рассылку и сохраняет результаты попыток
-    Возвращает: (success_count, failed_count, results)
+    Отправляет письма по списку получателей и сохраняет результаты.
+    Возвращает: (успешно, с ошибкой, список результатов)
     """
     now = timezone.now()
 
-    # 1. Проверка временного окна
+    # Проверка временного окна (если нужно)
     if not (mailing.start_time <= now <= mailing.end_time):
-        return 0, 0, [{
-            'status': 'error',
-            'message': 'Рассылка вне временного окна (start_time ≤ now ≤ end_time)'
-        }]
+        return (0, 0, [{"status": "error", "message": "Вне временного окна"}])
 
     success_count = 0
     failed_count = 0
     results = []
 
-    # 2. Получаем всех получателей
-    recipients = mailing.recipients.all()
-
-    for recipient in recipients:
+    for recipient in mailing.recipients.all():
         try:
-            # 3. Отправка письма
+            # Отправка
             send_mail(
                 subject=mailing.message.theme,
                 message=mailing.message.text,
-                from_email=None,  # используйте настройки DEFAULT_FROM_EMAIL
+                from_email=None,
                 recipient_list=[recipient.email],
-                fail_silently=False,
+                fail_silently=False,  # Чтобы поймать ошибку
             )
 
-            # 4. Успешная попытка
+            # Запись успешной попытки
             MailingAttempt.objects.create(
-                status='success',
+                status="success",
                 mailing=mailing,
-                recipient_email=recipient.email
+                recipient_email=recipient.email,
+                user=mailing.owner,  # Предполагаем, что owner — инициатор рассылки
             )
             success_count += 1
-            results.append({
-                'recipient': recipient.email,
-                'status': 'success',
-                'message': 'Письмо отправлено успешно'
-            })
+            results.append({"recipient": recipient.email, "status": "success", "message": "Отправлено"})
 
         except Exception as e:
-            # 5. Ошибка отправки
+            # Запись ошибки
+            error_msg = str(e)[:999]  # Обрезаем до 999 символов
             MailingAttempt.objects.create(
-                status='failed',
-                server_response=str(e),
+                status="failed",
+                server_response=error_msg,
                 mailing=mailing,
-                recipient_email=recipient.email
+                recipient_email=recipient.email,
+                user=mailing.owner,
             )
             failed_count += 1
-            results.append({
-                'recipient': recipient.email,
-                'status': 'failed',
-                'message': str(e)
-            })
+            results.append({"recipient": recipient.email, "status": "failed", "message": error_msg})
 
     return success_count, failed_count, results

@@ -8,78 +8,166 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Mailing',
+            name="Mailing",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('start_time', models.DateTimeField(help_text='Время начала рассылки (МСК). Сохраняется в UTC.', verbose_name='Дата и время начала отправки')),
-                ('end_time', models.DateTimeField(help_text='Время окончания рассылки (МСК). Сохраняется в UTC.', verbose_name='Дата и время окончания отправки')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "start_time",
+                    models.DateTimeField(
+                        help_text="Время начала рассылки (МСК). Сохраняется в UTC.",
+                        verbose_name="Дата и время начала отправки",
+                    ),
+                ),
+                (
+                    "end_time",
+                    models.DateTimeField(
+                        help_text="Время окончания рассылки (МСК). Сохраняется в UTC.",
+                        verbose_name="Дата и время окончания отправки",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Рассылка',
-                'verbose_name_plural': 'Рассылки',
-                'ordering': ['start_time'],
+                "verbose_name": "Рассылка",
+                "verbose_name_plural": "Рассылки",
+                "ordering": ["start_time"],
             },
         ),
         migrations.CreateModel(
-            name='Message',
+            name="Message",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('theme', models.CharField(max_length=50, verbose_name='Тема')),
-                ('text', models.CharField(max_length=1000, verbose_name='Текст сообщения')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("theme", models.CharField(max_length=50, verbose_name="Тема")),
+                (
+                    "text",
+                    models.CharField(max_length=1000, verbose_name="Текст сообщения"),
+                ),
             ],
             options={
-                'verbose_name': 'Сообщения',
-                'verbose_name_plural': 'Сообщения',
-                'ordering': ['theme'],
+                "verbose_name": "Сообщения",
+                "verbose_name_plural": "Сообщения",
+                "ordering": ["theme"],
             },
         ),
         migrations.CreateModel(
-            name='Recipient',
+            name="Recipient",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('email', models.EmailField(max_length=254, unique=True, verbose_name='Почта')),
-                ('full_name', models.CharField(max_length=150, verbose_name='ФИО')),
-                ('comment', models.CharField(blank=True, max_length=400, null=True, verbose_name='Комментарий')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "email",
+                    models.EmailField(max_length=254, unique=True, verbose_name="Почта"),
+                ),
+                ("full_name", models.CharField(max_length=150, verbose_name="ФИО")),
+                (
+                    "comment",
+                    models.CharField(
+                        blank=True,
+                        max_length=400,
+                        null=True,
+                        verbose_name="Комментарий",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Получатель рассылки',
-                'verbose_name_plural': 'Получатели рассылок',
-                'ordering': ['full_name'],
+                "verbose_name": "Получатель рассылки",
+                "verbose_name_plural": "Получатели рассылок",
+                "ordering": ["full_name"],
             },
         ),
         migrations.CreateModel(
-            name='MailingAttempt',
+            name="MailingAttempt",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('attempt_time', models.DateTimeField(auto_now_add=True, verbose_name='Дата и время попытки')),
-                ('status', models.CharField(choices=[('success', 'Успешно'), ('failed', 'Не успешно')], max_length=20, verbose_name='Статус')),
-                ('server_response', models.TextField(blank=True, null=True, verbose_name='Ответ почтового сервера')),
-                ('recipient_email', models.EmailField(max_length=254, verbose_name='Email получателя')),
-                ('mailing', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='attempts', to='mailer.mailing', verbose_name='Рассылка')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "attempt_time",
+                    models.DateTimeField(auto_now_add=True, verbose_name="Дата и время попытки"),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[("success", "Успешно"), ("failed", "Не успешно")],
+                        max_length=20,
+                        verbose_name="Статус",
+                    ),
+                ),
+                (
+                    "server_response",
+                    models.TextField(blank=True, null=True, verbose_name="Ответ почтового сервера"),
+                ),
+                (
+                    "recipient_email",
+                    models.EmailField(max_length=254, verbose_name="Email получателя"),
+                ),
+                (
+                    "mailing",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="attempts",
+                        to="mailer.mailing",
+                        verbose_name="Рассылка",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Попытка отправки',
-                'verbose_name_plural': 'Попытки отправки',
-                'ordering': ['-attempt_time'],
+                "verbose_name": "Попытка отправки",
+                "verbose_name_plural": "Попытки отправки",
+                "ordering": ["-attempt_time"],
             },
         ),
         migrations.AddField(
-            model_name='mailing',
-            name='message',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mailer.message', verbose_name='Сообщение'),
+            model_name="mailing",
+            name="message",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                to="mailer.message",
+                verbose_name="Сообщение",
+            ),
         ),
         migrations.AddField(
-            model_name='mailing',
-            name='recipients',
-            field=models.ManyToManyField(to='mailer.recipient', verbose_name='Получатели'),
+            model_name="mailing",
+            name="recipients",
+            field=models.ManyToManyField(to="mailer.recipient", verbose_name="Получатели"),
         ),
         migrations.AddConstraint(
-            model_name='mailing',
-            constraint=models.CheckConstraint(condition=models.Q(('start_time__lt', models.F('end_time'))), name='start_before_end'),
+            model_name="mailing",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("start_time__lt", models.F("end_time"))),
+                name="start_before_end",
+            ),
         ),
     ]

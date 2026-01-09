@@ -6,20 +6,50 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mailer', '0004_alter_mailing_options_alter_message_options_and_more'),
+        ("mailer", "0004_alter_mailing_options_alter_message_options_and_more"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='mailing',
-            options={'ordering': ['start_time'], 'permissions': [('can_view_mailing_detail', 'может просматривать детали рассылок'), ('can_view_mailing_list', 'может просматривать список рассылок')], 'verbose_name': 'Рассылка', 'verbose_name_plural': 'Рассылки'},
+            name="mailing",
+            options={
+                "ordering": ["start_time"],
+                "permissions": [
+                    ("can_view_mailing_detail", "может просматривать детали рассылок"),
+                    ("can_view_mailing_list", "может просматривать список рассылок"),
+                ],
+                "verbose_name": "Рассылка",
+                "verbose_name_plural": "Рассылки",
+            },
         ),
         migrations.AlterModelOptions(
-            name='message',
-            options={'ordering': ['theme'], 'permissions': [('can_view_message_detail', 'может просматривать детали сообщений'), ('can_view_message_list', 'может просматривать список сообщений')], 'verbose_name': 'Сообщения', 'verbose_name_plural': 'Сообщения'},
+            name="message",
+            options={
+                "ordering": ["theme"],
+                "permissions": [
+                    ("can_view_message_detail", "может просматривать детали сообщений"),
+                    ("can_view_message_list", "может просматривать список сообщений"),
+                ],
+                "verbose_name": "Сообщения",
+                "verbose_name_plural": "Сообщения",
+            },
         ),
         migrations.AlterModelOptions(
-            name='recipient',
-            options={'ordering': ['full_name'], 'permissions': [('can_view_recipient_detail', 'может просматривать детали получателя рассылок'), ('can_view_recipient_list', 'может просматривать список получателей рассылок')], 'verbose_name': 'Получатель рассылки', 'verbose_name_plural': 'Получатели рассылок'},
+            name="recipient",
+            options={
+                "ordering": ["full_name"],
+                "permissions": [
+                    (
+                        "can_view_recipient_detail",
+                        "может просматривать детали получателя рассылок",
+                    ),
+                    (
+                        "can_view_recipient_list",
+                        "может просматривать список получателей рассылок",
+                    ),
+                ],
+                "verbose_name": "Получатель рассылки",
+                "verbose_name_plural": "Получатели рассылок",
+            },
         ),
     ]
