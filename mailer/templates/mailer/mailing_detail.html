@@ -1,0 +1,63 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Детали Рассылки{% endblock %}
+
+{% block content %}
+<form method="post" style="display:none;">
+    {% csrf_token %}
+</form>
+
+<div>
+    <h1 class="text-center">Информация о Рассылке</h1>
+</div>
+<div class="row">
+    <div class="col-5">
+        <p>Дата и время начала отправки: {{mailing.start_time}}.</p>
+        <p>Дата и время окончания отправки: {{mailing.end_time}}.</p>
+        <p>Текст сообщения: {{mailing.message}}.</p>
+        <p>Владелец: {{mailing.owner}}.</p>
+
+        <p>Получатели:</p>
+        <ul>
+            {% for recipient in mailing.recipients.all %}
+                <li>{{ recipient }}</li>
+            {% endfor %}
+        </ul>
+
+        <p>Статус рассылки: {{mailing.status}}.</p>
+    </div>
+    {% if mailing.owner == user %}
+    <button onclick="sendMailing({{ mailing.id }})" class="btn btn-primary">
+        Отправить вручную
+    </button>
+    {% endif %}
+</div>
+
+<script>
+    function sendMailing(mailingId) {
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(`/mailer/mailing/send/${mailingId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('HTTP error ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            alert(data.message);
+        })
+        .catch(err => {
+            console.error('Ошибка:', err);
+            alert('Ошибка: проверьте консоль браузера');
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Детали сообщения{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-center">Информация о Сообщении</h1>
+</div>
+<div class="row">
+    <div class="col-5">
+        <p>Тема сообщения:{{message.theme}}.</p>
+        <p>Текст сообщения: {{message.text}}.</p>
+        <p>Владелец: {{message.owner}}.</p>
+    </div>
+</div>
+
+{% endblock %}

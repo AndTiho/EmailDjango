@@ -1,0 +1,47 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<div class="great-vibes-regular">
+    <div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+        <h1 class="display-4 fs-1">Mailer</h1>
+        <p class="lead fs-4">Сервис для тех, кто пишет с заботой своим клиентам.</p>
+    </div>
+
+    <div class="container mt-5">
+        <div class="row g-4">
+            <!-- Общее количество рассылок -->
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title mb-3">Всего рассылок</h5>
+                        <p class="card-text display-6 mb-0">{{ total_mailings }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Активные рассылки -->
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title mb-3">Активных рассылок</h5>
+                        <p class="card-text display-6 mb-0">{{ active_mailings }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Уникальные получатели -->
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body text-center p-4">
+                        <h5 class="card-title mb-3">Уникальных получателей</h5>
+                        <p class="card-text display-6 mb-0">{{ total_recipients }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

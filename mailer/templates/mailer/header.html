@@ -1,0 +1,90 @@
+<header class="p-3 mb-3 border-bottom">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
+
+            <!-- Логотип (слева) -->
+            <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 link-body-emphasis text-decoration-none">
+                <svg class="bi me-2" width="40" height="32" role="img" aria-label="Bootstrap">
+                    <use xlink:href="#bootstrap"></use>
+                </svg>
+            </a>
+
+            <!-- Основное меню навигации -->
+            <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
+                <li><a href="{% url 'mailer:home' %}" class="nav-link px-2 link-secondary">Главная</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'mailer:recipient_list' %}" class="nav-link px-2 link-body-emphasis">Клиенты</a>
+                </li>
+                <li><a href="{% url 'mailer:message_list' %}" class="nav-link px-2 link-body-emphasis">Сообщения</a>
+                </li>
+                <li><a href="{% url 'mailer:mailing_list' %}" class="nav-link px-2 link-body-emphasis">Рассылки</a></li>
+                {% if perms.users.can_view_user_list %}
+                <li><a href="{% url 'users:user_list' %}" class="nav-link px-2 link-body-emphasis">Список
+                    пользователей</a></li>
+                {% endif %}
+                <li><a href="{% url 'users:user_stats' user.id %}" class="nav-link px-2 link-body-emphasis">Статистика рассылок</a></li>
+                {% endif %}
+
+            </ul>
+
+
+            <!-- Выпадающее меню (справа) -->
+            <div class="ms-lg-auto">
+                <a
+                        href="#"
+                        class="d-block link-body-emphasis text-decoration-none dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                >
+                    <!-- Аватар (заглушка, замените src) -->
+                    <img
+                            src="https://github.com/mdo.png"
+                            alt="User"
+                            width="32"
+                            height="32"
+                            class="rounded-circle"
+                    />
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if user.is_authenticated %}
+                    <!-- Для авторизованного пользователя -->
+                    <li>
+              <span class="dropdown-item-text text-muted">
+                Мы рады вам, {{ user.username }}
+              </span>
+                    </li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'users:profile_detail' pk=user.pk %}">
+                            Профиль
+                        </a>
+                    </li>
+                    <li>
+                        <form method="post" action="{% url 'users:logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item">Выйти</button>
+                        </form>
+                    </li>
+
+                    {% else %}
+                    <!-- Для неавторизованного пользователя -->
+                    <li>
+                        <a class="dropdown-item" href="{% url 'users:login' %}">
+                            Вход
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'users:register' %}">
+                            Регистрация
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</header>
