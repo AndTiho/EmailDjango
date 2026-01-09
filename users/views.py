@@ -15,6 +15,23 @@ from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 from dotenv import load_dotenv
 from config.settings import EMAIL_HOST_USER
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.tokens import default_token_generator
+from django.shortcuts import render, redirect
+from django.utils.http import urlsafe_base64_decode
+from django.views import View
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
+from django.shortcuts import render, redirect
+from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from django.views import View
+from django.contrib import messages
+
+load_dotenv(override=True)
+
 
 from .forms import CustomUserCreationForm, CustomUserUpdateForm
 from django.core.mail import send_mail
@@ -116,4 +133,82 @@ class UnblockUserView(PermissionRequiredMixin, View):
 def user_stats(request, pk):
     user = get_object_or_404(CustomUser, pk=pk)
     context = {'user': user}
-    return render(request, 'users/user_stats.html', context)  # ← важно: 'users/'
+    return render(request, 'users/user_stats.html', context)
+
+
+class PasswordResetRequestView(View):
+    def get(self, request):
+        return render(request, 'users/password_reset_request.html')
+
+    def post(self, request):
+        email = request.POST.get('email')
+        try:
+            user = CustomUser.objects.get(email=email)
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'Пользователь с такой почтой не найден.')
+            return redirect('password_reset_request')
+
+        # Генерируем токен и uid
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+
+        # Ссылка для сброса
+        reset_link = request.build_absolute_uri(
+            reverse('users:password_reset_confirm', kwargs={'uidb64': uid, 'token': token})
+        )
+
+        # Отправляем письмо
+        send_mail(
+            subject='Восстановление пароля',
+            message=f'Перейдите по ссылке для смены пароля: {reset_link}',
+            from_email=os.getenv("EMAIL_HOST_USER"),
+            recipient_list=[email],
+            fail_silently=False,
+        )
+
+        return redirect('users:password_reset_done')
+
+
+class PasswordResetConfirmView(View):
+    def get(self, request, uidb64, token):
+        try:
+            uid = urlsafe_base64_decode(uidb64).decode()
+            user = CustomUser.objects.get(pk=uid)
+        except (CustomUser.DoesNotExist, ValueError, TypeError, OverflowError):
+            user = None
+
+        if user is not None and default_token_generator.check_token(user, token):
+            form = SetPasswordForm(user=user)
+            return render(request, 'users/password_reset_confirm.html', {'form': form})
+        else:
+            return redirect('users:password_reset_done')
+
+    def post(self, request, uidb64, token):
+        try:
+            uid = urlsafe_base64_decode(uidb64).decode()
+            user = CustomUser.objects.get(pk=uid)
+        except (CustomUser.DoesNotExist, ValueError, TypeError, OverflowError):
+            user = None
+
+        if user is not None and default_token_generator.check_token(user, token):
+            form = SetPasswordForm(user=user, data=request.POST)
+            if form.is_valid():
+                form.save()
+                update_session_auth_hash(request, user)
+                messages.success(request, "Пароль успешно изменён!")
+                return redirect('users:password_reset_complete')
+            else:
+                messages.error(request, "Проверьте правильность введённых данных.")
+                return render(request, 'users/password_reset_confirm.html', {'form': form})
+        else:
+            messages.error(request, "Ссылка для сброса пароля недействительна.")
+            return redirect('users:password_reset_done')
+
+
+class PasswordResetDoneView(View):
+    def get(self, request):
+        return render(request, 'users/password_reset_done.html')
+
+class PasswordResetCompleteView(View):
+    def get(self, request):
+        return render(request, 'users/password_reset_complete.html')

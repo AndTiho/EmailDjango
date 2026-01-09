@@ -18,4 +18,9 @@ urlpatterns = [
     path('user/<int:user_id>/block/', BlockUserView.as_view(), name='block_user'),
     path('user/<int:user_id>/unblock/', UnblockUserView.as_view(), name='unblock_user'),
     path('user-stats/<int:pk>/', views.user_stats, name='user_stats'),
+
+    path('password-reset/', views.PasswordResetRequestView.as_view(), name='password_reset_request'),
+    path('password-reset/<uidb64>/<token>/', views.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
+    path('password-reset/done/', views.PasswordResetDoneView.as_view(), name='password_reset_done'),
+    path('password-reset/complete/', views.PasswordResetCompleteView.as_view(), name='password_reset_complete'),
 ]
