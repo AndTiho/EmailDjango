@@ -1,0 +1,121 @@
+{% extends "mailer/base.html" %}
+
+{% block title %}Список Пользователей{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <!-- Заголовок -->
+            <h1 class="text-center mb-4 text-primary">
+                <i class="bi bi-envelope-fill me-2 fs-4"></i> Список Пользователей
+            </h1>
+
+            <!-- Список Пользователей -->
+            {% if users %}
+            <ul class="list-group list-group-flush rounded-3 shadow-sm">
+                {% for user in users %}
+                <li class="list-group-item px-0 py-3 border-bottom">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <!-- Email Пользователя -->
+                        <div class="flex-grow-1">
+                                    <span class="text-dark fs-5">
+                                        {{ user.email|default:"Без email" }}
+                                    </span>
+                            <!-- Статус блокировки -->
+                            {% if not user.is_active %}
+                            <span class="badge bg-danger ms-2">Заблокирован</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки управления (только для пользователей с правом) -->
+                        {% if perms.users.can_block_user %}
+                        <div class="btn-group" role="group">
+                            {% if user.is_active %}
+                            <!-- Кнопка блокировки -->
+                            <button
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="blockUser({{ user.id }})"
+                                    title="Заблокировать пользователя"
+                            >
+                                Заблокировать
+                            </button>
+                            {% else %}
+                            <!-- Кнопка разблокировки -->
+                            <button
+                                    class="btn btn-sm btn-outline-success"
+                                    onclick="unblockUser({{ user.id }})"
+                                    title="Разблокировать пользователя"
+                            >
+                                Разблокировать
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <!-- Сообщение при отсутствии пользователей -->
+            <div class="alert alert-info text-center rounded-3">
+                <i class="bi bi-inbox"></i> Пользователей пока нет. Добавьте первого!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <script>
+function blockUser(userId) {
+    fetch(`/users/user/${userId}/block/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})  // POST‑запрос требует тела
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Ошибка сети');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'blocked') {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка блокировки:', error);
+        alert('Не удалось заблокировать пользователя');
+    });
+}
+
+function unblockUser(userId) {
+    fetch(`/users/user/${userId}/unblock/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Ошибка сети');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'unblocked') {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка разблокировки:', error);
+        alert('Не удалось разблокировать пользователя');
+    });
+}
+
+</script>
+    {% endblock %}

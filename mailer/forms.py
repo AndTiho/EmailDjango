@@ -7,7 +7,7 @@ from .models import Recipient, Message, Mailing
 class RecipientForm(forms.ModelForm):
     class Meta:
         model = Recipient
-        fields = ['email', 'full_name', 'comment']
+        fields = ['email', 'full_name', 'comment', ]
 
     def __init__(self, *args, **kwargs):
         super(RecipientForm, self).__init__(*args, **kwargs)

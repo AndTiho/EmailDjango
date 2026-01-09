@@ -17,41 +17,43 @@
                     <i class="bi bi-plus-circle"></i> Добавить нового Клиента
                 </a>
             </div>
-            {% endif %}
             <!-- Список Клиентов -->
             {% if recipients %}
-                <ul class="list-group list-group-flush rounded-3 shadow-sm">
-                    {% for recipient in recipients %}
-                        <li class="list-group-item px-0 py-3 border-bottom">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <!-- Имя Клиента (ссылка на детальный просмотр) -->
-                                <div class="flex-grow-1">
-                                    <a href="{% url 'mailer:recipient_detail' recipient.pk%}"
-                               class="text-decoration-none text-dark fs-5">
-                                        {{ recipient.full_name }}
-                                    </a>
-                                </div>
-                                <!-- Кнопки действий -->
-                                <div class="d-flex gap-2">
-                                    <a href="{% url 'mailer:recipient_update' recipient.pk %}"
-                               class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil"></i> Редактировать
-                                    </a>
-                                    <a href="{% url 'mailer:recipient_confirm_delete' recipient.pk %}"
-                                        class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Удалить
-                                    </a>
-                                </div>
 
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
+            <ul class="list-group list-group-flush rounded-3 shadow-sm">
+                {% for recipient in recipients %}
+                <li class="list-group-item px-0 py-3 border-bottom">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <!-- Имя Клиента (ссылка на детальный просмотр) -->
+                        <div class="flex-grow-1">
+                            <a href="{% url 'mailer:recipient_detail' recipient.pk%}"
+                               class="text-decoration-none text-dark fs-5">
+                                {{ recipient.full_name }}
+                            </a>
+                        </div>
+                        <!-- Кнопки действий -->
+                        {% if recipient.owner == user %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'mailer:recipient_update' recipient.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Редактировать
+                            </a>
+                            <a href="{% url 'mailer:recipient_confirm_delete' recipient.pk %}"
+                               class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
             {% else %}
-                <!-- Сообщение при отсутствии клиентов -->
-                <div class="alert alert-info text-center rounded-3">
-                    <i class="bi bi-inbox"></i> Клиентов пока нет. Найдите первого!
-                </div>
+            <!-- Сообщение при отсутствии клиентов -->
+            <div class="alert alert-info text-center rounded-3">
+                <i class="bi bi-inbox"></i> Клиентов пока нет. Найдите первого!
+            </div>
+            {% endif %}
             {% endif %}
         </div>
     </div>

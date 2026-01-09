@@ -12,12 +12,12 @@
             </h1>
 
             <!-- Кнопка "Создать" -->
+            {% if user.is_authenticated %}
             <div class="d-flex justify-content-end mb-3">
                 <a href="{% url 'mailer:message_add' %}" class="btn btn-success btn-lg">
                     <i class="bi bi-plus-circle"></i> Добавить новое Сообщение
                 </a>
             </div>
-
             <!-- Список Клиентов -->
             {% if messages %}
                 <ul class="list-group list-group-flush rounded-3 shadow-sm">
@@ -32,6 +32,7 @@
                                     </a>
                                 </div>
                                 <!-- Кнопки действий -->
+                                {% if message.owner == user %}
                                 <div class="d-flex gap-2">
                                     <a href="{% url 'mailer:message_update' message.pk %}"
                                class="btn btn-sm btn-outline-primary">
@@ -42,6 +43,7 @@
                                         <i class="bi bi-trash"></i> Удалить
                                     </a>
                                 </div>
+                                {% endif %}
 
                             </div>
                         </li>
@@ -52,6 +54,7 @@
                 <div class="alert alert-info text-center rounded-3">
                     <i class="bi bi-inbox"></i> Сообщений пока нет. Создайте первое!
                 </div>
+            {% endif %}
             {% endif %}
         </div>
     </div>

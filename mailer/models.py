@@ -10,12 +10,17 @@ class Recipient(models.Model):
     email = models.EmailField(unique=True, verbose_name='Почта')
     full_name = models.CharField(max_length=150, verbose_name='ФИО')
     comment = models.CharField(max_length=400, blank=True, null=True, verbose_name='Комментарий')
-    owner = models.ForeignKey(CustomUser, verbose_name='Владелец', help_text='Укажите владельца', blank=True, null=True, on_delete=models.SET_NULL)
+    owner = models.ForeignKey(CustomUser, verbose_name='Владелец', help_text='Укажите владельца', blank=True, null=True,
+                              on_delete=models.SET_NULL)
 
     class Meta:
-        verbose_name= 'Получатель рассылки'
+        verbose_name = 'Получатель рассылки'
         verbose_name_plural = 'Получатели рассылок'
         ordering = ['full_name']
+        permissions = [
+            ('can_view_recipient_detail', 'может просматривать детали получателя рассылок'),
+            ('can_view_recipient_list', 'может просматривать список получателей рассылок'),
+        ]
 
     def __str__(self):
         return f'ФИО: {self.full_name}. Почта: {self.email}'
@@ -23,18 +28,26 @@ class Recipient(models.Model):
 
 class Message(models.Model):
     """ Модель для сообщения, которое будет рассылаться """
-    theme =  models.CharField(max_length=50, verbose_name='Тема')
+    theme = models.CharField(max_length=50, verbose_name='Тема')
     text = models.CharField(max_length=1000, verbose_name='Текст сообщения')
+    owner = models.ForeignKey(CustomUser, verbose_name='Владелец', help_text='Укажите владельца', blank=True, null=True,
+                              on_delete=models.SET_NULL)
 
     class Meta:
         verbose_name = 'Сообщения'
         verbose_name_plural = 'Сообщения'
         ordering = ['theme']
+        permissions = [
+            ('can_view_message_detail', 'может просматривать детали сообщений'),
+            ('can_view_message_list', 'может просматривать список сообщений'),
+        ]
 
     def __str__(self):
         return f'{self.theme}'
 
+
 class Mailing(models.Model):
+    """Модель для создания рассылки"""
     start_time = models.DateTimeField(
         verbose_name='Дата и время начала отправки',
         help_text='Время начала рассылки (МСК). Сохраняется в UTC.'
@@ -52,6 +65,14 @@ class Mailing(models.Model):
         Recipient,
         verbose_name='Получатели'
     )
+    owner = models.ForeignKey(
+        CustomUser,
+        verbose_name='Владелец',
+        help_text='Укажите владельца',
+        blank=True, null=True,
+        on_delete=models.SET_NULL
+    )
+    is_active = models.BooleanField(default=True)
 
     def get_status(self):
         """
@@ -141,6 +162,11 @@ class Mailing(models.Model):
                 name='start_before_end'
             ),
         ]
+        permissions = [
+            ('can_view_mailing_detail', 'может просматривать детали рассылок'),
+            ('can_view_mailing_list', 'может просматривать список рассылок'),
+            ('can_disable_mailing', 'Может отключать рассылки')
+        ]
 
 
 class MailingAttempt(models.Model):
@@ -170,17 +196,27 @@ class MailingAttempt(models.Model):
         'Mailing',
         on_delete=models.CASCADE,
         related_name='attempts',
-        verbose_name='Рассылка'
+        verbose_name='Рассылка',
     )
     recipient_email = models.EmailField(
         verbose_name='Email получателя'
     )
 
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name='mailing_attempts',
+        verbose_name='Пользователь',
+        null=True,
+        default=None,
+        blank=True
+    )
+
     def __str__(self):
         return f"{self.mailing} - {self.recipient_email} - {self.status}"
-
 
     class Meta:
         verbose_name = 'Попытка отправки'
         verbose_name_plural = 'Попытки отправки'
         ordering = ['-attempt_time']
+

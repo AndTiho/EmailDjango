@@ -1,9 +1,17 @@
 import os
 import secrets
+
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
-from django.shortcuts import get_object_or_404, redirect
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy, reverse
-from django.views.generic import DetailView
+from django.utils.decorators import method_decorator
+from django.views import View
+from django.views.decorators.csrf import csrf_exempt
+from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, UpdateView
 from dotenv import load_dotenv
 from config.settings import EMAIL_HOST_USER
@@ -66,3 +74,46 @@ class CustomLoginView(LoginView):
         if self.request.user.is_superuser:
             return reverse_lazy('admin:index')
         return reverse_lazy('mailer:home')
+
+class CustomUserListView(ListView):
+    """Класс для просмотра списка всех Пользователей"""
+    model = CustomUser
+    template_name = 'users/user_list.html'
+    context_object_name = 'users'
+
+    def get_queryset(self):
+        user = self.request.user
+
+        if user.has_perm('users.can_view_user_list'):
+            return CustomUser.objects.all()
+        else:
+            raise PermissionDenied
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class BlockUserView(PermissionRequiredMixin, View):
+    permission_required = 'users.can_block_user'
+
+    def post(self, request, user_id):
+        user = get_object_or_404(CustomUser, id=user_id)
+        user.is_active = False
+        user.save()
+        return JsonResponse({'status': 'blocked'})
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class UnblockUserView(PermissionRequiredMixin, View):
+    permission_required = 'users.can_block_user'
+
+    def post(self, request, user_id):
+        user = get_object_or_404(CustomUser, id=user_id)
+        user.is_active = True
+        user.save()
+        return JsonResponse({'status': 'unblocked'})
+
+
+@login_required  # Только для авторизованных (опционально)
+def user_stats(request, pk):
+    user = get_object_or_404(CustomUser, pk=pk)
+    context = {'user': user}
+    return render(request, 'users/user_stats.html', context)  # ← важно: 'users/'

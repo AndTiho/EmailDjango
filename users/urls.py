@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import RegisterView, CustomLoginView, email_verification
+from .views import RegisterView, CustomLoginView, email_verification, BlockUserView, UnblockUserView
 from django.contrib.auth.views import LogoutView, LoginView
 from . import views
 
@@ -13,4 +13,9 @@ urlpatterns = [
     path('profile/update/<int:pk>/', views.CustomUserUpdateView.as_view(), name='profile_update'),
 
     path('email-confirm/<str:token>/', email_verification, name='email-confirm'),
+    path('user/list/', views.CustomUserListView.as_view(), name='user_list'),
+
+    path('user/<int:user_id>/block/', BlockUserView.as_view(), name='block_user'),
+    path('user/<int:user_id>/unblock/', UnblockUserView.as_view(), name='unblock_user'),
+    path('user-stats/<int:pk>/', views.user_stats, name='user_stats'),
 ]

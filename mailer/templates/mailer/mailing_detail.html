@@ -15,6 +15,7 @@
         <p>Дата и время начала отправки: {{mailing.start_time}}.</p>
         <p>Дата и время окончания отправки: {{mailing.end_time}}.</p>
         <p>Текст сообщения: {{mailing.message}}.</p>
+        <p>Владелец: {{mailing.owner}}.</p>
 
         <p>Получатели:</p>
         <ul>
@@ -25,10 +26,11 @@
 
         <p>Статус рассылки: {{mailing.status}}.</p>
     </div>
-
+    {% if mailing.owner == user %}
     <button onclick="sendMailing({{ mailing.id }})" class="btn btn-primary">
         Отправить вручную
     </button>
+    {% endif %}
 </div>
 
 <script>

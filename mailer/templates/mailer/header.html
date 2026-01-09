@@ -17,7 +17,15 @@
                 <li><a href="{% url 'mailer:message_list' %}" class="nav-link px-2 link-body-emphasis">Сообщения</a>
                 </li>
                 <li><a href="{% url 'mailer:mailing_list' %}" class="nav-link px-2 link-body-emphasis">Рассылки</a></li>
+                {% if user.is_authenticated %}
+                {% if perms.users.can_view_user_list %}
+                <li><a href="{% url 'users:user_list' %}" class="nav-link px-2 link-body-emphasis">Список
+                    пользователей</a></li>
+                {% endif %}
+                {% endif %}
+
             </ul>
+
 
             <!-- Выпадающее меню (справа) -->
             <div class="ms-lg-auto">

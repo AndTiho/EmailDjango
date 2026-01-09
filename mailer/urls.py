@@ -3,7 +3,7 @@ from . import views
 from django.conf import settings
 from django.conf.urls.static import static
 
-from .views import SendMailingView
+from .views import SendMailingView, DisableMailingView, EnableMailingView
 
 app_name = 'mailer'
 
@@ -22,6 +22,8 @@ urlpatterns = [
     path('message/detail/<int:pk>/', views.MessageDetailView.as_view(), name='message_detail'),
     path('message/delete/<int:pk>/', views.MessageDeleteView.as_view(), name='message_confirm_delete'),
 
+    path('mailing/<int:mailing_id>/disable/', DisableMailingView.as_view(), name='disable_mailing'),
+    path('mailing/<int:mailing_id>/enable/', EnableMailingView.as_view(), name='enable_mailing'),
     path('mailing/list/', views.MailingListView.as_view(), name='mailing_list'),
     path('mailing/add/', views.MailingCreateView.as_view(), name='mailing_add'),
     path('mailing/update/<int:pk>/', views.MailingUpdateView.as_view(), name='mailing_update'),

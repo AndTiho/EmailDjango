@@ -1,4 +1,5 @@
 {% extends 'mailer/base.html' %}
+{% load static %}
 
 {% block title %}Список Рассылок{% endblock %}
 
@@ -12,6 +13,7 @@
             </h1>
 
             <!-- Кнопка "Создать" -->
+            {% if user.is_authenticated %}
             <div class="d-flex justify-content-end mb-3">
                 <a href="{% url 'mailer:mailing_add' %}" class="btn btn-success btn-lg">
                     <i class="bi bi-plus-circle"></i> Добавить новую Рассылку
@@ -20,40 +22,124 @@
 
             <!-- Список Рассылок -->
             {% if mailings %}
-                <ul class="list-group list-group-flush rounded-3 shadow-sm">
-                    {% for mailing in mailings  %}
-                        <li class="list-group-item px-0 py-3 border-bottom">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <!-- Имя Клиента (ссылка на детальный просмотр) -->
-                                <div class="flex-grow-1">
-                                    <a href="{% url 'mailer:mailing_detail' mailing.pk%}"
+            <ul class="list-group list-group-flush rounded-3 shadow-sm">
+                {% for mailing in mailings %}
+                <li class="list-group-item px-0 py-3 border-bottom" data-mailing-id="{{ mailing.id }}">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <!-- Название рассылки -->
+                        <div class="flex-grow-1">
+                            <a href="{% url 'mailer:mailing_detail' mailing.pk %}"
                                class="text-decoration-none text-dark fs-5">
-                                        {{ mailing.start_time }}
-                                    </a>
-                                </div>
-                                <!-- Кнопки действий -->
-                                <div class="d-flex gap-2">
-                                    <a href="{% url 'mailer:mailing_update' mailing.pk %}"
-                               class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil"></i> Редактировать
-                                    </a>
-                                    <a href="{% url 'mailer:mailing_confirm_delete' mailing.pk %}"
-                                        class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Удалить
-                                    </a>
-                                </div>
+                                {{ mailing.start_time }}
+                            </a>
+                            <!-- Статус -->
+                            <span class="badge {% if mailing.is_active %}bg-success{% else %}bg-secondary{% endif %} ms-2 status-badge">
+                        {% if mailing.is_active %}Активна{% else %}Отключена{% endif %}
+                    </span>
+                        </div>
 
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
+                        <!-- Кнопки действий -->
+                        <div class="d-flex gap-2">
+                            <!-- Редактирование и удаление — остаются как GET-ссылки -->
+                            {% if mailing.owner == user %}
+                            <a href="{% url 'mailer:mailing_update' mailing.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Редактировать
+                            </a>
+                            <a href="{% url 'mailer:mailing_confirm_delete' mailing.pk %}"
+                               class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                            {% endif %}
+
+                            <!-- Кнопка вкл/выкл — теперь на AJAX -->
+                            {% if perms.mailer.can_disable_mailing %}
+                            <button
+                                    class="btn btn-sm {% if mailing.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %} toggle-btn"
+                                    onclick="toggleMailing({{ mailing.id }}, {{ mailing.is_active|lower }})"
+                                    title="{% if mailing.is_active %}Отключить{% else %}Включить{% endif %} рассылку"
+                            >
+                                <i class="bi bi-power"></i>
+                                {% if mailing.is_active %}Отключить{% else %}Включить{% endif %}
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
             {% else %}
-                <!-- Сообщение при отсутствии Рассылок -->
-                <div class="alert alert-info text-center rounded-3">
-                    <i class="bi bi-inbox"></i> Рассылок пока нет. Создайте первую!
-                </div>
+            <!-- Сообщение при отсутствии Рассылок -->
+            <div class="alert alert-info text-center rounded-3">
+                <i class="bi bi-inbox"></i> Рассылок пока нет. Создайте первую!
+            </div>
+            {% endif %}
             {% endif %}
         </div>
     </div>
 </div>
+
+<!-- CSRF-токен -->
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+
+<!-- JavaScript для AJAX-управления рассылками -->
+<script>
+function toggleMailing(mailingId, isActive) {
+    const url = isActive
+        ? `/mailer/mailing/${mailingId}/disable/`
+        : `/mailer/mailing/${mailingId}/enable/`;
+
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Ошибка сети: статус ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if ((isActive && data.status === 'disabled') || (!isActive && data.status === 'enabled')) {
+            // Обновляем интерфейс без перезагрузки
+            updateMailingUI(mailingId, !isActive);
+        } else {
+            alert('Сервер вернул неожиданный ответ: ' + JSON.stringify(data));
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка AJAX:', error);
+        alert('Не удалось изменить статус рассылки. Проверьте соединение.');
+    });
+}
+
+// Функция обновления интерфейса
+function updateMailingUI(mailingId, newIsActive) {
+    const mailingItem = document.querySelector(`[data-mailing-id="${mailingId}"]`);
+    if (!mailingItem) return;
+
+    // Обновляем кнопку
+    const toggleBtn = mailingItem.querySelector('.toggle-btn');
+    if (toggleBtn) {
+        const icon = '<i class="bi bi-power"></i> ';
+        toggleBtn.innerHTML = icon + (newIsActive ? 'Отключить' : 'Включить');
+        toggleBtn.className = `btn btn-sm ${newIsActive ? 'btn-outline-warning' : 'btn-outline-success'} toggle-btn`;
+        toggleBtn.onclick = () => toggleMailing(mailingId, newIsActive);
+    }
+
+    // Обновляем статус-бейдж
+    const statusBadge = mailingItem.querySelector('.status-badge');
+    if (statusBadge) {
+        statusBadge.textContent = newIsActive ? 'Активна' : 'Отключена';
+        statusBadge.className = `badge ${newIsActive ? 'bg-success' : 'bg-secondary'} status-badge`;
+    }
+}
+</script>
+
 {% endblock %}

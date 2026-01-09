@@ -1,0 +1,29 @@
+{% extends 'mailer/base.html' %}
+
+{% block title %}Статистика рассылок{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-center">Статистика для {{ user.email }}</h1>
+</div>
+<div class="row">
+    <div class="col-5">
+    <ul>
+        <li><strong>Успешных рассылок:</strong> {{ user.successful_attempts_count }}</li>
+        <li><strong>Неудачных рассылок:</strong> {{ user.failed_attempts_count }}</li>
+        <li><strong>Всего отправлено:</strong> {{ user.total_sent_messages }}</li>
+    </ul>
+    </div>
+    <div class="col-2"></div>
+    <div class="col-5 text-center">
+                  <a href="{% url 'users:profile_detail' user.pk %}"
+               class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil"></i> Вернуться
+            </a>
+
+    </div>
+</div>
+
+{% endblock %}
+
+

@@ -14,3 +14,24 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return self.email
+
+    @property
+    def successful_attempts_count(self):
+        return self.mailing_attempts.filter(status='success').count()
+
+    @property
+    def failed_attempts_count(self):
+        return self.mailing_attempts.filter(status='failed').count()
+
+    @property
+    def total_sent_messages(self):
+        return self.mailing_attempts.count()
+
+    class Meta:
+        verbose_name = 'Пользователь'
+        verbose_name_plural = 'Пользователи'
+        ordering = ['email']
+        permissions = [
+            ('can_view_user_list', 'может просматривать список пользователей'),
+            ('can_block_user', 'Может блокировать пользователей'),
+        ]
